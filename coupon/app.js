@@ -64,11 +64,19 @@ function show(data) {
     render(`<div class="card stack center">
       ${k.title ? `<p class="muted">${esc(k.title)}</p><p class="status">${esc(k.benefit)}</p>` : ""}
       <p>クーポンを受け取るには、公式アカウントを<strong>友だち追加</strong>してください。</p>
-      ${data.addFriendUrl ? `<a class="btn line" id="addFriend" href="${esc(data.addFriendUrl)}">友だち追加する</a>` : ""}
-      <button class="btn sub" id="retry">追加したので受け取る</button>
+      <button class="btn line" id="addFriend">友だち追加する</button>
+      ${data.addFriendUrl ? `<a class="btn sub" id="addFriendLink" href="${esc(data.addFriendUrl)}">うまく開かないときはこちら</a>` : ""}
     </div>`);
-    document.getElementById("retry").onclick = claim;
-    const a = document.getElementById("addFriend");
+    document.getElementById("addFriend").onclick = async () => {
+      try {
+        // LINEの中で友だち追加の小さな画面を出す（LIFFの画面サイズが Full のとき使える）
+        await liff.requestFriendship();
+        claim();
+      } catch (e) {
+        if (data.addFriendUrl) location.href = data.addFriendUrl;
+      }
+    };
+    const a = document.getElementById("addFriendLink");
     if (a) a.onclick = () => {
       // 友だち追加の画面から戻ってきたら自動で受け取りを試す
       const back = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", back); claim(); } };
