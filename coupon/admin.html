@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QRクーポン 管理</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wide">
+  <h1>QRクーポン 管理</h1>
+
+  <section id="login" class="card stack" hidden>
+    <p>管理用の合言葉を貼ってください。この端末にだけ保存されます。</p>
+    <input type="password" id="token" autocomplete="off">
+    <button class="btn" id="saveToken">はじめる</button>
+    <p class="err" id="loginErr"></p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="card" id="setupWarn" hidden>
+      <p class="err">config.js に LIFF ID が入っていません。QRコードはまだ作れません。</p>
+    </div>
+
+    <h2>キャンペーン（QRコード）</h2>
+    <div id="list"><div class="spinner"></div></div>
+
+    <h2 id="formTitle">新しく作る</h2>
+    <form id="form" class="card">
+      <input type="hidden" name="id">
+      <label>名前（例：12/20 冬フェス 来場特典）<input type="text" name="title" maxlength="80" required></label>
+      <label>クーポンの内容（例：ドリンク1杯無料）<input type="text" name="benefit" maxlength="120" required></label>
+      <label>注意書き（任意）<textarea name="note" rows="2" maxlength="1000"></textarea></label>
+      <div class="row">
+        <label>発行する上限の枚数<input type="number" name="max_issue" min="1" max="1000000" required></label>
+        <label>1人あたりの枚数<input type="number" name="per_user_limit" min="1" max="10" value="1"></label>
+      </div>
+      <div class="row">
+        <label>配布開始（空なら今すぐ）<input type="datetime-local" name="starts_at"></label>
+        <label>配布終了（空なら上限まで）<input type="datetime-local" name="ends_at"></label>
+      </div>
+      <div class="row">
+        <label>クーポンを使える期限（空なら無期限）<input type="datetime-local" name="valid_until"></label>
+        <label>お店の暗証番号（4〜8桁の数字）<input type="password" name="staff_pin" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="変更するときだけ入力"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="require_friend" checked> 公式アカウントの友だち追加を必須にする</label>
+      <label class="check"><input type="checkbox" name="active" checked> 配布する（外すと一時停止）</label>
+      <p class="err" id="formErr"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" type="submit">保存する</button>
+        <button class="btn sub" type="button" id="resetForm">新しく作るに戻す</button>
+      </div>
+    </form>
+
+    <h2>番号で使用済みにする</h2>
+    <div class="card stack">
+      <p class="muted">お客さんのスマホで操作できないときに使います。クーポンに出ている8文字の番号を入れてください。</p>
+      <input type="text" id="redeemCode" maxlength="20" autocapitalize="characters" autocomplete="off">
+      <button class="btn sub" id="redeemBtn">使用済みにする</button>
+      <p id="redeemMsg"></p>
+    </div>
+
+    <p class="center"><button class="btn sub small" id="logout">この端末から合言葉を消す</button></p>
+  </section>
+
+  <dialog id="qr" style="border:0;border-radius:12px;max-width:360px">
+    <div class="qrbox stack">
+      <p class="status" id="qrTitle"></p>
+      <img id="qrImg" alt="QRコード">
+      <p class="url" id="qrUrl"></p>
+      <a class="btn" id="qrDownload" download="coupon-qr.png">画像を保存</a>
+      <button class="btn sub" id="qrClose">閉じる</button>
+    </div>
+  </dialog>
+</main>
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
